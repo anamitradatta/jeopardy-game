@@ -1,4 +1,5 @@
 from urllib.request import urlopen
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 import random 
 import re
@@ -27,7 +28,7 @@ seasonNumIndex = random.randint(1,len(seasonsLinksList)) - 1
 print("Season link chosen: " + seasonsLinksList[seasonNumIndex])
 #print(seasonsLinksList)
 
-urlSeason = urlSite + "/" + seasonsLinksList[seasonNumIndex]
+urlSeason = urljoin(urlSite + "/", seasonsLinksList[seasonNumIndex])
 
 pageSeason = urlopen(urlSeason)
 
@@ -51,7 +52,7 @@ episodeNumIndex = random.randint(1,len(episodesLinksList)) - 1
 print("Episode link chosen: " + episodesLinksList[episodeNumIndex])
 #print(episodesLinksList)
 
-urlEpisode = episodesLinksList[episodeNumIndex]
+urlEpisode = urljoin(urlSite + "/", episodesLinksList[episodeNumIndex])
 pageEpisode = urlopen(urlEpisode)
 
 html_bytes_episode= pageEpisode.read()
@@ -123,18 +124,15 @@ while True:
 clueTexts = [x.text for x in soupClueTexts if x != ""]
 #print(clueTexts)
 #print("---------------------------------------------------------------")
-clueAnswers = []
-soupClueAnswers = soupEpisode.find_all("div")
-for x in soupClueAnswers:
-	clueAnswers.append(x.get("onmouseover"))
-	
-#print(clueAnswers)
-
 clueAnswersText = []
 for x in clueIds:
-	for y in filter(None,clueAnswers):
-		if x in y:
-			clueAnswersText.append(re.split('>|<',y.split("em")[1])[1])
+	resp = soupEpisode.find(id=f"{x}_r")
+	answer = ""
+	if resp is not None:
+		em = resp.find(class_="correct_response")
+		if em is not None:
+			answer = em.get_text(" ", strip=True)
+	clueAnswersText.append(answer)
 
 #print(clueAnswersText)
 #print("---------------------------------------------------------------")
